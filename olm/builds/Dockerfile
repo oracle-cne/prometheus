@@ -1,17 +1,19 @@
 FROM container-registry.oracle.com/os/oraclelinux:9 AS builder
 
+ENV NPM_CONFIG_USERCONFIG=/.npmrc
+
 RUN dnf config-manager --enable ol9_codeready_builder && \
     dnf install -y oracle-epel-release-el9 && \
     dnf config-manager --enable ol9_developer_EPEL && \
     dnf module enable -y nodejs:22 && \
     dnf install -y nodejs npm && \
-    dnf -y install git make golang bzip2 yq yarnpkg patch && \
+    dnf -y install git make golang bzip2 yq && \
+    npm install --global pnpm@11 && \
     go version
 
 # Copy the contents of the repository
 COPY . /workspace/go/src/github.com/oracle-cne/prometheus
 
-ENV NPM_CONFIG_USERCONFIG=/.npmrc
 ENV GOPATH=/workspace/go CGO_ENABLED=0
 ENV GOPATH_SRC=$GOPATH/src/github.com/oracle-cne/prometheus
 WORKDIR /workspace/go/src/github.com/oracle-cne/prometheus

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 mkdir -p bin
 version="3.13.6"
 
@@ -13,7 +15,6 @@ ldflags="
         -X github.com/prometheus/common/version.BuildUser=${USER}@${HOST}
         -X github.com/prometheus/common/version.BuildDate=${BUILD_DATE}"
 
-patch  --no-backup-if-mismatch -p0 --fuzz=0 < olm/package.json.patch
 yq -i '.build.flags = "-trimpath=false"' .promu.yml
 yq -i '.build.ldflags += "-X main.version=v${version}"' .promu.yml
 
@@ -21,12 +22,12 @@ echo "npm version"
 npm version
 echo "node --version"
 node --version
-echo "yarn --version"
-yarn --version
+echo "pnpm --version"
+pnpm --version
 go version
 
-echo "make assets npm_licenses assets-compress plugins"
-make assets npm_licenses assets-compress plugins
+echo "make assets-compress"
+make assets-compress
 
 echo "promtool build"
 promtool build
